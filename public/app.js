@@ -340,37 +340,62 @@ async function renderInsights() {
     const duanePct = total ? Math.round((ownerCounts.Duane / total) * 100) : 0;
     const judyPct = total ? Math.round((ownerCounts.Judy / total) * 100) : 0;
 
-    const topBrands = Object.entries(brandCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const topModels = Object.entries(modelCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topBrands = Object.entries(brandCounts).sort((a, b) => b[1] - a[1]);
+    const topModels = Object.entries(modelCounts).sort((a, b) => b[1] - a[1]);
 
-    container.innerHTML = `
-      <div class="insight-card">
-        <h3>Pairs by Owner</h3>
-        <div class="bar-row">
-          <div class="bar-label"><span>Duane</span><span>${ownerCounts.Duane} pairs (${duanePct}%)</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${duanePct}%"></div></div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-label"><span>Judy</span><span>${ownerCounts.Judy} pairs (${judyPct}%)</span></div>
-          <div class="bar-track"><div class="bar-fill judy" style="width:${judyPct}%"></div></div>
-        </div>
-      </div>
-      <div class="insight-card">
-        <h3>Top Brands</h3>
-        ${topBrands.map(([b, c]) => `<div class="model-row"><span>${escapeHtml(b)}</span><span class="count-pill">${c}</span></div>`).join("") || '<p style="opacity:0.7;margin:0;">No data yet</p>'}
-      </div>
-      <div class="insight-card">
-        <h3>Top Models</h3>
-        ${topModels.map(([m, c]) => `<div class="model-row"><span>${escapeHtml(m)}</span><span class="count-pill">${c}</span></div>`).join("") || '<p style="opacity:0.7;margin:0;">No data yet</p>'}
-      </div>
-      <div class="insight-card" style="border-color: rgba(16, 185, 129, 0.35);">
-        <h3>Cost & Spend Summary</h3>
-        <div style="font-size:28px;font-weight:700;color:#34d399;">$${totalCost.toFixed(2)}</div>
-        <div style="font-size:13px;opacity:0.8;margin-top:4px;">Average $${avgCost.toFixed(2)} per pair</div>
-      </div>
-    `;
+    const topBrandName = topBrands.length ? topBrands[0][0] : "—";
+    const topBrandCount = topBrands.length ? topBrands[0][1] : 0;
+    const topModelName = topModels.length ? topModels[0][0] : "—";
+    const topModelCount = topModels.length ? topModels[0][1] : 0;
+
+    const brandRows = topBrands.slice(0, 5)
+      .map(([b, c]) => "<div class=\"model-row\"><span>" + escapeHtml(b) + "</span><span class=\"count-pill\">" + c + "</span></div>")
+      .join("") || "<p style=\"opacity:0.7;margin:0;\">No data yet</p>";
+
+    const modelRows = topModels.slice(0, 5)
+      .map(([m, c]) => "<div class=\"model-row\"><span>" + escapeHtml(m) + "</span><span class=\"count-pill\">" + c + "</span></div>")
+      .join("") || "<p style=\"opacity:0.7;margin:0;\">No data yet</p>";
+
+    container.innerHTML =
+      "<div class=\"insight-kpi-grid\">" +
+        "<div class=\"insight-kpi-card cost\">" +
+          "<div>" +
+            "<div class=\"insight-kpi-label\">Total Cost</div>" +
+            "<div class=\"insight-kpi-value\">$" + totalCost.toFixed(2) + "</div>" +
+            "<div class=\"insight-kpi-sub\">Avg $" + avgCost.toFixed(2) + " per pair</div>" +
+          "</div>" +
+          "<span class=\"insight-kpi-pill\">" + total + (total === 1 ? " pair" : " pairs") + "</span>" +
+        "</div>" +
+        "<div class=\"insight-kpi-card brand\">" +
+          "<div>" +
+            "<div class=\"insight-kpi-label\">Top Brand</div>" +
+            "<div class=\"insight-kpi-value\">" + escapeHtml(topBrandName) + "</div>" +
+          "</div>" +
+          "<span class=\"insight-kpi-pill\">" + topBrandCount + (topBrandCount === 1 ? " pair" : " pairs") + "</span>" +
+        "</div>" +
+        "<div class=\"insight-kpi-card model\">" +
+          "<div>" +
+            "<div class=\"insight-kpi-label\">Top Model</div>" +
+            "<div class=\"insight-kpi-value\">" + escapeHtml(topModelName) + "</div>" +
+          "</div>" +
+          "<span class=\"insight-kpi-pill\">" + topModelCount + (topModelCount === 1 ? " pair" : " pairs") + "</span>" +
+        "</div>" +
+      "</div>" +
+      "<div class=\"insight-card\">" +
+        "<h3>Pairs by Owner</h3>" +
+        "<div class=\"bar-row\">" +
+          "<div class=\"bar-label\"><span>Duane</span><span>" + ownerCounts.Duane + " pairs (" + duanePct + "%)</span></div>" +
+          "<div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:" + duanePct + "%\"></div></div>" +
+        "</div>" +
+        "<div class=\"bar-row\">" +
+          "<div class=\"bar-label\"><span>Judy</span><span>" + ownerCounts.Judy + " pairs (" + judyPct + "%)</span></div>" +
+          "<div class=\"bar-track\"><div class=\"bar-fill judy\" style=\"width:" + judyPct + "%\"></div></div>" +
+        "</div>" +
+      "</div>" +
+      "<div class=\"insight-card\"><h3>Top Brands Breakdown</h3>" + brandRows + "</div>" +
+      "<div class=\"insight-card\"><h3>Top Models Breakdown</h3>" + modelRows + "</div>";
   } catch {
-    container.innerHTML = '<div class="insight-card">Could not load insights from Unraid.</div>';
+    container.innerHTML = "<div class=\"insight-card\">Could not load insights from Unraid.</div>";
   }
 }
 
