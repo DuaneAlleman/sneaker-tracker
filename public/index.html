@@ -209,6 +209,14 @@
     margin-top: 0;
   }
 
+
+  .header-controls {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
 </style>
 
 <style id="v140-styles">
@@ -383,13 +391,15 @@
   <div id="ptr-indicator">↓ Pull to refresh</div>
   <div class="container">
     <header class="app-header">
-      <h1>👟 Sneaker Tracker <span class="version">v1.4.9</span></h1>
-      <button class="primary" id="addBtn" title="Add Sneaker" aria-label="Add Sneaker" style="display:inline-flex;align-items:center;justify-content:center;padding:2px 14px;border-radius:999px;height:44px;">
-        <img src="add-sneaker-icon.png" alt="Add Sneaker" style="height:38px;width:auto;display:block;object-fit:contain;" />
-      </button>
-      <div class="header-subrow">
-        <button id="themeBtn" type="button">☀️ / 🌙</button>
-        <span id="syncStatus" class="sync-pill"><span class="sync-dot"></span><span>Unraid LAN Synced</span></span>
+      <h1>👟 Sneaker Tracker <span class="version">v1.4.10</span></h1>
+      <div class="header-controls">
+        <button class="primary" id="addBtn" title="Add Sneaker" aria-label="Add Sneaker" style="display:flex;align-items:center;justify-content:center;width:100%;padding:2px 14px;border-radius:999px;height:44px;">
+          <img src="add-sneaker-icon.png" alt="Add Sneaker" style="height:38px;width:auto;display:block;object-fit:contain;" />
+        </button>
+        <div class="header-subrow">
+          <button id="themeBtn" type="button">☀️ / 🌙</button>
+          <span id="syncStatus" class="sync-pill"><span class="sync-dot"></span><span>Unraid LAN Synced</span></span>
+        </div>
       </div>
     </header>
 
@@ -453,7 +463,7 @@
       </form>
   </dialog>
 
-  <script src="app.js?v=1.4.9"></script>
+  <script src="app.js?v=1.4.10"></script>
 
 
   <section id="tab-insights" class="tab-view">
