@@ -217,6 +217,38 @@
     gap: 10px;
   }
 
+/* HOME-KPI-V153-START */
+  .kpi-grid, .kpis, #kpis, .home-kpis {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+  .kpi.kpi-pairs, .kpi.kpi-brand, .kpi.kpi-model {
+    color: #ffffff !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25) !important;
+  }
+  .kpi.kpi-pairs .label, .kpi.kpi-pairs .sub,
+  .kpi.kpi-brand .label, .kpi.kpi-brand .sub,
+  .kpi.kpi-model .label, .kpi.kpi-model .sub {
+    color: rgba(255, 255, 255, 0.88) !important;
+  }
+  .kpi.kpi-pairs {
+    grid-column: 1 / -1 !important;
+    text-align: center !important;
+    background: linear-gradient(135deg, #0891b2, #0d9488) !important;
+    border: 1px solid rgba(34, 211, 238, 0.35) !important;
+  }
+  .kpi.kpi-brand {
+    background: linear-gradient(135deg, #2563eb, #4f46e5) !important;
+    border: 1px solid rgba(96, 165, 250, 0.35) !important;
+  }
+  .kpi.kpi-model {
+    background: linear-gradient(135deg, #9333ea, #c026d3) !important;
+    border: 1px solid rgba(216, 180, 254, 0.35) !important;
+  }
+/* HOME-KPI-V153-END */
 </style>
 
 <style id="v140-styles">
@@ -391,7 +423,7 @@
   <div id="ptr-indicator">↓ Pull to refresh</div>
   <div class="container">
     <header class="app-header">
-      <h1>👟 Sneaker Tracker <span class="version">v1.5.2</span></h1>
+      <h1>👟 Sneaker Tracker <span class="version">v1.5.3</span></h1>
       <div class="header-controls">
         <button class="primary" id="addBtn" title="Add Sneaker" aria-label="Add Sneaker" style="display:flex;align-items:center;justify-content:center;width:100%;padding:4px 18px;border-radius:999px;height:60px;">
           <img src="add-sneaker-icon.png" alt="Add Sneaker" style="height:50px;width:auto;display:block;object-fit:contain;" />
@@ -404,9 +436,7 @@
     </header>
 
     <section class="kpi-grid">
-      <div class="kpi"><div class="label">Total Pairs</div><div class="value" id="kpiPairs">0</div></div>
-      <div class="kpi"><div class="label">Total Cost</div><div class="value" id="kpiCost">$0.00</div></div>
-      <div class="kpi"><div class="label">Top Brand</div><div class="value" id="kpiBrand">—</div><div class="sub" id="kpiBrandSub"></div></div>
+      <div class="kpi kpi-brand kpi-model"><div class="label">Top Brand</div><div class="value" id="kpiBrand">—</div><div class="sub" id="kpiBrandSub"></div></div>
       <div class="kpi"><div class="label">Top Model</div><div class="value" id="kpiModel">—</div><div class="sub" id="kpiModelSub"></div></div>
     </section>
 
@@ -463,7 +493,7 @@
       </form>
   </dialog>
 
-  <script src="app.js?v=1.5.2"></script>
+  <script src="app.js?v=1.5.3"></script>
 
 
   <section id="tab-insights" class="tab-view">
