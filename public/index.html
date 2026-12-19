@@ -260,10 +260,6 @@
   <div class="container">
     <header>
       <h1>👟 Sneaker Tracker <span class="version">v1.4.0</span></h1>
-      
-        <label style="grid-column: 1 / -1;">Notes (Optional)
-          <textarea id="notes" name="notes" rows="2" placeholder="Condition, extra laces, fit notes..." style="width:100%;margin-top:4px;resize:vertical;"></textarea>
-        </label>
         <div class="actions">
         <button class="primary" id="addBtn" title="Add Sneaker" aria-label="Add Sneaker" style="display:inline-flex;align-items:center;justify-content:center;padding:2px 10px;border-radius:999px;height:44px;">
           <img src="add-sneaker-icon.png" alt="Add Sneaker" style="height:38px;width:auto;display:block;object-fit:contain;" />
@@ -327,7 +323,11 @@
         <button type="button" id="cancelBtn">Cancel</button>
         <button type="submit" class="primary">Save</button>
       </div>
-    </form>
+    
+        <label style="grid-column: 1 / -1; display: block; margin-top: 8px;">Notes (Optional)
+          <textarea id="notes" name="notes" rows="3" placeholder="Comments, fit notes, condition, extra laces..." style="width: 100%; margin-top: 4px; resize: vertical;"></textarea>
+        </label>
+      </form>
   </dialog>
 
   <script src="app.js"></script>
