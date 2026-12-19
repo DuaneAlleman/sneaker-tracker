@@ -32,6 +32,13 @@ function updateDatalists(items) {
   const stores = [...new Set(items.map((s) => s.wherePurchased).filter(Boolean))];
   document.getElementById('brandList').innerHTML = brands.map((b) => `<option value="${escapeHtml(b)}">`).join('');
   document.getElementById('storeList').innerHTML = stores.map((s) => `<option value="${escapeHtml(s)}">`).join('');
+
+  const modelSelect = document.getElementById("modelSelect");
+  if (modelSelect) {
+    const models = [...new Set(items.map((s) => s.model).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    modelSelect.innerHTML = models.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("") +
+      "<option value="__new__">+ Add New Model...</option>";
+  }
 }
 
 function escapeHtml(str) {
@@ -69,10 +76,54 @@ function renderGrid(items) {
   `).join('');
 }
 
+
+const modelSelectEl = document.getElementById("modelSelect");
+const modelInputEl = document.getElementById("model");
+function syncModelField(val) {
+  if (!modelSelectEl || !modelInputEl) return;
+  const hasOption = [...modelSelectEl.options].some((o) => o.value === val && val !== "__new__");
+  if (val && hasOption) {
+    modelSelectEl.value = val;
+    modelInputEl.value = val;
+    modelInputEl.style.display = "none";
+    modelInputEl.required = false;
+  } else if (val) {
+    modelSelectEl.value = "__new__";
+    modelInputEl.value = val;
+    modelInputEl.style.display = "block";
+    modelInputEl.required = true;
+  } else if (modelSelectEl.options.length > 1) {
+    modelSelectEl.selectedIndex = 0;
+    modelInputEl.value = modelSelectEl.value;
+    modelInputEl.style.display = "none";
+    modelInputEl.required = false;
+  } else {
+    modelSelectEl.value = "__new__";
+    modelInputEl.value = "";
+    modelInputEl.style.display = "block";
+    modelInputEl.required = true;
+  }
+}
+if (modelSelectEl) {
+  modelSelectEl.addEventListener("change", () => {
+    if (modelSelectEl.value === "__new__") {
+      modelInputEl.value = "";
+      modelInputEl.style.display = "block";
+      modelInputEl.required = true;
+      modelInputEl.focus();
+    } else {
+      modelInputEl.value = modelSelectEl.value;
+      modelInputEl.style.display = "none";
+      modelInputEl.required = false;
+    }
+  });
+}
+
 document.getElementById('addBtn').onclick = () => {
   form.reset();
   document.getElementById('entryId').value = '';
   document.getElementById('modalTitle').textContent = 'Add Sneaker';
+  syncModelField("");
   modal.showModal();
 };
 
@@ -85,6 +136,7 @@ window.openEdit = (id) => {
   document.getElementById('entryId').value = s.id;
   document.getElementById('brand').value = s.brand;
   document.getElementById('model').value = s.model;
+  syncModelField(s.model);
   document.getElementById('owner').value = s.owner || 'Duane';
   document.getElementById('size').value = s.size;
   document.getElementById('cost').value = s.cost;
@@ -105,7 +157,7 @@ form.onsubmit = async (e) => {
   const id = document.getElementById('entryId').value;
   const fd = new FormData();
   fd.append('brand', document.getElementById('brand').value);
-  fd.append('model', document.getElementById('model').value);
+  fd.append("model", (modelSelectEl && modelSelectEl.value !== "__new__") ? modelSelectEl.value : document.getElementById("model").value.trim());
   fd.append('owner', document.getElementById('owner').value);
   fd.append('size', document.getElementById('size').value);
   fd.append('cost', document.getElementById('cost').value);
