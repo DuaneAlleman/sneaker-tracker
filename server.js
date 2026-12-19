@@ -84,6 +84,7 @@ app.post('/api/sneakers', upload.single('photo'), (req, res) => {
     model: (req.body.model || '').trim(),
     size: (req.body.size || '').trim(),
     cost: parseFloat(req.body.cost) || 0,
+    owner: (req.body.owner || '').trim(),
     wherePurchased: (req.body.wherePurchased || '').trim(),
     whenPurchased: (req.body.whenPurchased || '').trim(),
     photo: req.file ? `/uploads/${req.file.filename}` : null,
@@ -111,6 +112,7 @@ app.put('/api/sneakers/:id', upload.single('photo'), (req, res) => {
     model: (req.body.model ?? existing.model).trim(),
     size: (req.body.size ?? existing.size).trim(),
     cost: req.body.cost !== undefined ? parseFloat(req.body.cost) || 0 : existing.cost,
+    owner: (req.body.owner ?? existing.owner ?? '').trim(),
     wherePurchased: (req.body.wherePurchased ?? existing.wherePurchased).trim(),
     whenPurchased: (req.body.whenPurchased ?? existing.whenPurchased).trim(),
     photo: req.file ? `/uploads/${req.file.filename}` : existing.photo
@@ -138,10 +140,10 @@ app.get('/api/export', (req, res) => {
   const items = readDB();
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const rows = [
-    ['Brand', 'Model', 'Size', 'Cost', 'Where Purchased', 'When Purchased'].join(',')
+    ['Brand', 'Model', 'Owner', 'Size', 'Cost', 'Where Purchased', 'When Purchased'].join(',')
   ];
   for (const s of items) {
-    rows.push([esc(s.brand), esc(s.model), esc(s.size), s.cost, esc(s.wherePurchased), esc(s.whenPurchased, s.notes || "")].join(','));
+    rows.push([esc(s.brand), esc(s.model), esc(s.owner || ''), esc(s.size), s.cost, esc(s.wherePurchased), esc(s.whenPurchased, s.notes || "")].join(','));
   }
   res.setHeader('Content-Type', 'text/csv');
   res.setHeader('Content-Disposition', 'attachment; filename="sneakers.csv"');
