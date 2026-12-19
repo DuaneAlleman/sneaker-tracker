@@ -234,3 +234,161 @@ form.onsubmit = async (e) => {
 };
 
 loadData();
+
+
+// === v1.4.0 Navigation, Owner Filter, Insights, Export Popover & Sync Status ===
+let currentOwnerFilter = "All";
+
+function initV140Navigation() {
+  const tabs = document.querySelectorAll(".nav-tab[data-tab]");
+  const exportBtn = document.getElementById("exportNavBtn");
+  const exportPopover = document.getElementById("exportPopover");
+  const homeKpis = document.querySelector(".kpis") || document.querySelector(".stats");
+  const shoesTab = document.getElementById("tab-shoes");
+  const insightsTab = document.getElementById("tab-insights");
+  const gridEl = document.getElementById("grid");
+
+  function switchTab(tabName) {
+    tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === tabName));
+    if (exportPopover) exportPopover.classList.remove("open");
+    if (exportBtn) exportBtn.classList.remove("active");
+
+    if (tabName === "home") {
+      if (homeKpis) homeKpis.style.display = "";
+      if (shoesTab) shoesTab.classList.remove("active");
+      if (insightsTab) insightsTab.classList.remove("active");
+      if (gridEl) gridEl.style.display = "none";
+    } else if (tabName === "shoes") {
+      if (homeKpis) homeKpis.style.display = "none";
+      if (shoesTab) shoesTab.classList.add("active");
+      if (insightsTab) insightsTab.classList.remove("active");
+      if (gridEl) gridEl.style.display = "";
+      applyOwnerFilter();
+    } else if (tabName === "insights") {
+      if (homeKpis) homeKpis.style.display = "none";
+      if (shoesTab) shoesTab.classList.remove("active");
+      if (insightsTab) insightsTab.classList.add("active");
+      if (gridEl) gridEl.style.display = "none";
+      renderInsights();
+    }
+  }
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  if (exportBtn && exportPopover) {
+    exportBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = exportPopover.classList.toggle("open");
+      exportBtn.classList.toggle("active", isOpen);
+    });
+    document.addEventListener("click", (e) => {
+      if (!exportPopover.contains(e.target) && e.target !== exportBtn) {
+        exportPopover.classList.remove("open");
+        exportBtn.classList.remove("active");
+      }
+    });
+  }
+
+  document.querySelectorAll(".owner-filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".owner-filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentOwnerFilter = btn.dataset.owner;
+      applyOwnerFilter();
+    });
+  });
+
+  switchTab("home");
+  checkUnraidSync();
+}
+
+function applyOwnerFilter() {
+  const cards = document.querySelectorAll("#grid .card");
+  cards.forEach((card) => {
+    if (currentOwnerFilter === "All") {
+      card.style.display = "";
+    } else {
+      card.style.display = card.textContent.includes(currentOwnerFilter) ? "" : "none";
+    }
+  });
+}
+
+async function renderInsights() {
+  const container = document.getElementById("insightsContent");
+  if (!container) return;
+  try {
+    const res = await fetch("/api/sneakers");
+    const items = await res.json();
+    const total = items.length;
+    const totalCost = items.reduce((sum, s) => sum + (Number(s.cost) || 0), 0);
+    const avgCost = total ? totalCost / total : 0;
+
+    const ownerCounts = { Duane: 0, Judy: 0 };
+    const brandCounts = {};
+    const modelCounts = {};
+
+    items.forEach((s) => {
+      const o = s.owner || "Unassigned";
+      if (ownerCounts[o] !== undefined) ownerCounts[o]++;
+      else ownerCounts[o] = 1;
+      if (s.brand) brandCounts[s.brand] = (brandCounts[s.brand] || 0) + 1;
+      if (s.model) modelCounts[s.model] = (modelCounts[s.model] || 0) + 1;
+    });
+
+    const duanePct = total ? Math.round((ownerCounts.Duane / total) * 100) : 0;
+    const judyPct = total ? Math.round((ownerCounts.Judy / total) * 100) : 0;
+
+    const topBrands = Object.entries(brandCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topModels = Object.entries(modelCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+    container.innerHTML = `
+      <div class="insight-card">
+        <h3>Pairs by Owner</h3>
+        <div class="bar-row">
+          <div class="bar-label"><span>Duane</span><span>${ownerCounts.Duane} pairs (${duanePct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${duanePct}%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Judy</span><span>${ownerCounts.Judy} pairs (${judyPct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill judy" style="width:${judyPct}%"></div></div>
+        </div>
+      </div>
+      <div class="insight-card">
+        <h3>Top Brands</h3>
+        ${topBrands.map(([b, c]) => `<div class="model-row"><span>${escapeHtml(b)}</span><span class="count-pill">${c}</span></div>`).join("") || '<p style="opacity:0.7;margin:0;">No data yet</p>'}
+      </div>
+      <div class="insight-card">
+        <h3>Top Models</h3>
+        ${topModels.map(([m, c]) => `<div class="model-row"><span>${escapeHtml(m)}</span><span class="count-pill">${c}</span></div>`).join("") || '<p style="opacity:0.7;margin:0;">No data yet</p>'}
+      </div>
+      <div class="insight-card" style="border-color: rgba(16, 185, 129, 0.35);">
+        <h3>Cost & Spend Summary</h3>
+        <div style="font-size:28px;font-weight:700;color:#34d399;">$${totalCost.toFixed(2)}</div>
+        <div style="font-size:13px;opacity:0.8;margin-top:4px;">Average $${avgCost.toFixed(2)} per pair</div>
+      </div>
+    `;
+  } catch {
+    container.innerHTML = '<div class="insight-card">Could not load insights from Unraid.</div>';
+  }
+}
+
+async function checkUnraidSync() {
+  const pill = document.getElementById("syncStatus");
+  if (!pill) return;
+  try {
+    const res = await fetch("/api/sneakers", { cache: "no-store" });
+    if (res.ok) {
+      pill.classList.remove("offline");
+      pill.innerHTML = '<span class="sync-dot"></span><span>Unraid LAN Synced</span>';
+    } else {
+      throw new Error("bad status");
+    }
+  } catch {
+    pill.classList.add("offline");
+    pill.innerHTML = '<span class="sync-dot"></span><span>Unraid Offline</span>';
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initV140Navigation);

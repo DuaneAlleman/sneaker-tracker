@@ -148,6 +148,18 @@ app.get('/api/export', (req, res) => {
   res.send(rows.join('\n'));
 });
 
+
+app.get("/api/export/json", (req, res) => {
+  try {
+    const items = readData();
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Content-Disposition", 'attachment; filename="sneakers.json"');
+    res.send(JSON.stringify(items, null, 2));
+  } catch (err) {
+    res.status(500).json({ error: "Failed to export JSON" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Sneaker Tracker v1.0.0 running on http://localhost:${PORT}`);
 });
