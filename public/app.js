@@ -327,12 +327,13 @@ async function renderInsights() {
     const avgCost = total ? totalCost / total : 0;
 
     const ownerCounts = { Duane: 0, Judy: 0 };
+    const ownerCosts = { Duane: 0, Judy: 0 };
     const brandCounts = {};
     const modelCounts = {};
 
     items.forEach((s) => {
       const o = s.owner || "Unassigned";
-      if (ownerCounts[o] !== undefined) ownerCounts[o]++;
+      if (ownerCounts[o] !== undefined) { ownerCounts[o]++; ownerCosts[o] += Number(s.cost) || 0; }
       else ownerCounts[o] = 1;
       if (s.brand) brandCounts[s.brand] = (brandCounts[s.brand] || 0) + 1;
       if (s.model) modelCounts[s.model] = (modelCounts[s.model] || 0) + 1;
@@ -340,6 +341,8 @@ async function renderInsights() {
 
     const duanePct = total ? Math.round((ownerCounts.Duane / total) * 100) : 0;
     const judyPct = total ? Math.round((ownerCounts.Judy / total) * 100) : 0;
+    const duaneAvg = ownerCounts.Duane ? ownerCosts.Duane / ownerCounts.Duane : 0;
+    const judyAvg = ownerCounts.Judy ? ownerCosts.Judy / ownerCounts.Judy : 0;
 
     const topBrands = Object.entries(brandCounts).sort((a, b) => b[1] - a[1]);
     const topModels = Object.entries(modelCounts).sort((a, b) => b[1] - a[1]);
@@ -367,7 +370,23 @@ async function renderInsights() {
           "</div>" +
           "<span class=\"insight-kpi-pill\">" + total + (total === 1 ? " pair" : " pairs") + "</span>" +
         "</div>" +
-        "<div class=\"insight-kpi-card brand\">" +
+        "<div class=\"owner-cost-row\">" +
+        "<div class=\"insight-kpi-card duane\">" +
+          "<div>" +
+            "<div class=\"insight-kpi-label\">Duane Total</div>" +
+            "<div class=\"insight-kpi-value\">$" + ownerCosts.Duane.toFixed(2) + "</div>" +
+            "<div class=\"insight-kpi-sub\">" + ownerCounts.Duane + (ownerCounts.Duane === 1 ? " pair" : " pairs") + " • Avg $" + duaneAvg.toFixed(2) + "</div>" +
+          "</div>" +
+        "</div>" +
+        "<div class=\"insight-kpi-card judy\">" +
+          "<div>" +
+            "<div class=\"insight-kpi-label\">Judy Total</div>" +
+            "<div class=\"insight-kpi-value\">$" + ownerCosts.Judy.toFixed(2) + "</div>" +
+            "<div class=\"insight-kpi-sub\">" + ownerCounts.Judy + (ownerCounts.Judy === 1 ? " pair" : " pairs") + " • Avg $" + judyAvg.toFixed(2) + "</div>" +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+      "<div class=\"insight-kpi-card brand\">" +
           "<div>" +
             "<div class=\"insight-kpi-label\">Top Brand</div>" +
             "<div class=\"insight-kpi-value\">" + escapeHtml(topBrandName) + "</div>" +
