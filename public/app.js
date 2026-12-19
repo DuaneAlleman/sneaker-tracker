@@ -53,6 +53,7 @@ function renderGrid(items) {
         <div class="pills">
           <span class="pill">Size ${escapeHtml(s.size)}</span>
           <span class="pill">$${Number(s.cost || 0).toFixed(2)}</span>
+          ${s.owner ? `<span class="pill">${escapeHtml(s.owner)}</span>` : ""}
         </div>
         <div class="meta">
           ${s.wherePurchased ? `Purchased at ${escapeHtml(s.wherePurchased)}` : ''}
@@ -84,6 +85,7 @@ window.openEdit = (id) => {
   document.getElementById('entryId').value = s.id;
   document.getElementById('brand').value = s.brand;
   document.getElementById('model').value = s.model;
+  document.getElementById('owner').value = s.owner || 'Duane';
   document.getElementById('size').value = s.size;
   document.getElementById('cost').value = s.cost;
   document.getElementById('wherePurchased').value = s.wherePurchased || '';
@@ -104,6 +106,7 @@ form.onsubmit = async (e) => {
   const fd = new FormData();
   fd.append('brand', document.getElementById('brand').value);
   fd.append('model', document.getElementById('model').value);
+  fd.append('owner', document.getElementById('owner').value);
   fd.append('size', document.getElementById('size').value);
   fd.append('cost', document.getElementById('cost').value);
   fd.append('wherePurchased', document.getElementById('wherePurchased').value);
