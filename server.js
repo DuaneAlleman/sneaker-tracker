@@ -151,7 +151,7 @@ app.get('/api/export', (req, res) => {
 
 app.get("/api/export/json", (req, res) => {
   try {
-    const items = readData();
+    const items = readDB();
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Content-Disposition", 'attachment; filename="sneakers.json"');
     res.send(JSON.stringify(items, null, 2));

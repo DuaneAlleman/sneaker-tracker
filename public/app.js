@@ -243,7 +243,7 @@ function initV140Navigation() {
   const tabs = document.querySelectorAll(".nav-tab[data-tab]");
   const exportBtn = document.getElementById("exportNavBtn");
   const exportPopover = document.getElementById("exportPopover");
-  const homeKpis = document.querySelector(".kpis") || document.querySelector(".stats");
+  const homeKpis = document.querySelector(".kpi-grid") || document.querySelector(".kpis") || document.querySelector(".stats");
   const shoesTab = document.getElementById("tab-shoes");
   const insightsTab = document.getElementById("tab-insights");
   const gridEl = document.getElementById("grid");
@@ -320,7 +320,8 @@ async function renderInsights() {
   if (!container) return;
   try {
     const res = await fetch("/api/sneakers");
-    const items = await res.json();
+    const data = await res.json();
+    const items = Array.isArray(data) ? data : (data.sneakers || []);
     const total = items.length;
     const totalCost = items.reduce((sum, s) => sum + (Number(s.cost) || 0), 0);
     const avgCost = total ? totalCost / total : 0;
