@@ -141,7 +141,7 @@ app.get('/api/export', (req, res) => {
     ['Brand', 'Model', 'Size', 'Cost', 'Where Purchased', 'When Purchased'].join(',')
   ];
   for (const s of items) {
-    rows.push([esc(s.brand), esc(s.model), esc(s.size), s.cost, esc(s.wherePurchased), esc(s.whenPurchased)].join(','));
+    rows.push([esc(s.brand), esc(s.model), esc(s.size), s.cost, esc(s.wherePurchased), esc(s.whenPurchased, s.notes || "")].join(','));
   }
   res.setHeader('Content-Type', 'text/csv');
   res.setHeader('Content-Disposition', 'attachment; filename="sneakers.csv"');
