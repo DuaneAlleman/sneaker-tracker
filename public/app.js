@@ -437,3 +437,70 @@ async function checkUnraidSync() {
 }
 
 document.addEventListener("DOMContentLoaded", initV140Navigation);
+
+
+// === v1.4.7 Mobile Pull-to-Refresh ===
+function initPullToRefresh() {
+  const indicator = document.getElementById("ptr-indicator");
+  if (!indicator) return;
+
+  let startY = 0;
+  let currentPull = 0;
+  let pulling = false;
+  let refreshing = false;
+  const threshold = 70;
+
+  window.addEventListener("touchstart", (e) => {
+    if (refreshing || window.scrollY > 0) return;
+    if (e.target.closest("dialog[open]")) return;
+    startY = e.touches[0].clientY;
+    pulling = true;
+    currentPull = 0;
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (!pulling || refreshing) return;
+    const deltaY = e.touches[0].clientY - startY;
+    if (deltaY > 0 && window.scrollY === 0) {
+      currentPull = Math.min(deltaY * 0.5, 95);
+      indicator.classList.add("visible");
+      indicator.style.transform = "translate(-50%, " + (currentPull - 20) + "px)";
+      indicator.textContent = currentPull >= threshold ? "↻ Release to refresh" : "↓ Pull to refresh";
+    } else {
+      pulling = false;
+      currentPull = 0;
+      indicator.classList.remove("visible");
+      indicator.style.transform = "translate(-50%, -100%)";
+    }
+  }, { passive: true });
+
+  window.addEventListener("touchend", async () => {
+    if (!pulling || refreshing) return;
+    pulling = false;
+    if (currentPull >= threshold) {
+      refreshing = true;
+      indicator.textContent = "↻ Refreshing...";
+      indicator.style.transform = "translate(-50%, 16px)";
+      try {
+        await loadData();
+        if (typeof checkUnraidSync === "function") await checkUnraidSync();
+        const insightsTab = document.getElementById("tab-insights");
+        if (insightsTab && insightsTab.classList.contains("active") && typeof renderInsights === "function") {
+          await renderInsights();
+        }
+      } finally {
+        setTimeout(() => {
+          indicator.classList.remove("visible");
+          indicator.style.transform = "translate(-50%, -100%)";
+          refreshing = false;
+        }, 350);
+      }
+    } else {
+      indicator.classList.remove("visible");
+      indicator.style.transform = "translate(-50%, -100%)";
+    }
+    currentPull = 0;
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initPullToRefresh);

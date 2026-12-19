@@ -163,6 +163,29 @@
     font-size: 22px;
   }
 
+
+  #ptr-indicator {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -100%);
+    background: rgba(30, 41, 59, 0.95);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 1000;
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0;
+  }
+  #ptr-indicator.visible {
+    opacity: 1;
+  }
+
 </style>
 
 <style id="v140-styles">
@@ -334,9 +357,10 @@
 </style>
 </head>
 <body>
+  <div id="ptr-indicator">↓ Pull to refresh</div>
   <div class="container">
     <header>
-      <h1>👟 Sneaker Tracker <span class="version">v1.4.6</span></h1>
+      <h1>👟 Sneaker Tracker <span class="version">v1.4.7</span></h1>
         <div class="actions">
         <button class="primary" id="addBtn" title="Add Sneaker" aria-label="Add Sneaker" style="display:inline-flex;align-items:center;justify-content:center;padding:2px 10px;border-radius:999px;height:44px;">
           <img src="add-sneaker-icon.png" alt="Add Sneaker" style="height:38px;width:auto;display:block;object-fit:contain;" />
@@ -406,7 +430,7 @@
       </form>
   </dialog>
 
-  <script src="app.js?v=1.4.6"></script>
+  <script src="app.js?v=1.4.7"></script>
 
 
   <section id="tab-insights" class="tab-view">
