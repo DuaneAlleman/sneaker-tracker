@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sneaker Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --danger: #ef4444;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding: 1.5rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    h1 { margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    .version { font-size: 0.75rem; background: var(--card); border: 1px solid var(--border); padding: 0.15rem 0.5rem; border-radius: 999px; color: var(--muted); }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    button, .btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 0.55rem 0.9rem; border-radius: 8px; cursor: pointer; font-weight: 500; text-decoration: none; font-size: 0.9rem;
+    }
+    button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+    button.danger { color: var(--danger); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem; margin-bottom: 1.75rem;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem;
+    }
+    .kpi .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 1.45rem; font-weight: 700; margin-top: 0.3rem; }
+    .kpi .sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .card-img {
+      width: 100%; height: 190px; background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; color: var(--muted); overflow: hidden;
+    }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .card-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+    .card-title { font-weight: 700; font-size: 1.05rem; }
+    .pills { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.78rem; background: var(--bg); border: 1px solid var(--border);
+      padding: 0.2rem 0.55rem; border-radius: 999px;
+    }
+    .meta { font-size: 0.82rem; color: var(--muted); margin-top: auto; }
+    .card-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+    .card-actions button { flex: 1; padding: 0.4rem; font-size: 0.82rem; }
+    dialog {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.25rem; width: min(92vw, 440px);
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.6); }
+    form { display: flex; flex-direction: column; gap: 0.75rem; }
+    label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--muted); }
+    input {
+      padding: 0.55rem 0.7rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    .form-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
+    .empty { grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>👟 Sneaker Tracker <span class="version">v1.0.0</span></h1>
+      <div class="actions">
+        <button class="primary" id="addBtn">+ Add Sneaker</button>
+        <a class="btn" href="/api/export">Export CSV</a>
+        <button id="themeBtn">☀️ / 🌙</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi"><div class="label">Total Pairs</div><div class="value" id="kpiPairs">0</div></div>
+      <div class="kpi"><div class="label">Total Cost</div><div class="value" id="kpiCost">$0.00</div></div>
+      <div class="kpi"><div class="label">Top Brand</div><div class="value" id="kpiBrand">—</div><div class="sub" id="kpiBrandSub"></div></div>
+      <div class="kpi"><div class="label">Top Model</div><div class="value" id="kpiModel">—</div><div class="sub" id="kpiModelSub"></div></div>
+    </section>
+
+    <section class="grid" id="grid"></section>
+  </div>
+
+  <dialog id="modal">
+    <h2 id="modalTitle" style="margin:0 0 1rem 0;font-size:1.2rem;">Add Sneaker</h2>
+    <form id="sneakerForm">
+      <input type="hidden" id="entryId" />
+      <label>Brand *
+        <input id="brand" list="brandList" required placeholder="e.g., Nike" />
+        <datalist id="brandList"></datalist>
+      </label>
+      <label>Model *
+        <input id="model" required placeholder="e.g., Air Monarch IV" />
+      </label>
+      <label>Size *
+        <input id="size" required placeholder="e.g., 10.5" />
+      </label>
+      <label>Cost ($) *
+        <input id="cost" type="number" step="0.01" min="0" required placeholder="0.00" />
+      </label>
+      <label>Where Purchased
+        <input id="wherePurchased" list="storeList" placeholder="e.g., Nike.com" />
+        <datalist id="storeList"></datalist>
+      </label>
+      <label>When Purchased (Optional)
+        <input id="whenPurchased" type="date" />
+      </label>
+      <label>Photo (Take or Upload)
+        <input id="photo" type="file" accept="image/*" capture="environment" />
+      </label>
+      <div class="form-actions">
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

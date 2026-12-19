@@ -1,0 +1,9 @@
+services:
+  sneaker-tracker:
+    build: .
+    container_name: sneaker-tracker
+    ports:
+      - "8096:8096"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
